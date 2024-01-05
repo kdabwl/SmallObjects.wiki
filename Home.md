@@ -1,0 +1,11 @@
+Welcome to the SmallObjects wiki!
+
+C·lang has made good progress recently, and time came for prototyping an Interpreter
+which runs "in" the native machine stack, no extras (by SISD CPUs) address- or index
+registers for "[spilling](https://discourse.llvm.org/t/did-clang-ever-address-the-issue-of-spilling-cfi-related-values-onto-the-stack/70059)".
+
+Within [C·lang](https://releases.llvm.org/17.0.1/tools/clang/docs/ReleaseNotes.html)´s capabilities, a new OO calling-convention was designed for parting-up: message sends (+primitive dispatch) and -returns, into subfunction, by callee and call site: a receiver is pushed (tos), then maybe (arity) arguments, before invocation; upon return the callee cleans (arity) arguments and the CPU holds the result ([oop](https://en.wikipedia.org/wiki/Tagged_pointer#Advantages)); with the tos unchanged until now, bytecodes either pop the [tos](https://en.wikipedia.org/wiki/Stack_machine#Stack_storage:~:text=top%20of%20stack) (statement.) or assign the result (value) to the tos position, otherwise the current statement is just doing cascade and the tos (receiver) is the same for another message.
+
+The Interpreter maintains stack-frames in the same way as C·lang does it, here based on stdcall. And 1× few macros were needed for teaching C·lang how messages are sent (+primitives dispatched), and how methods execute.
+
++It was clear from the outset, that ContextPart/-s have to expand their visible scope, and for that, 1× _Thread_local oop holds theHeap (sole instance of ObjectMemory).
